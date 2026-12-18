@@ -22,10 +22,18 @@ jobs:
 
       - name: Prepare Android SDK 34 and link Buildozer SDK
         run: |
+          SDK_SRC="/usr/local/lib/android/sdk"
+          SDK_DST="/home/runner/.buildozer/android/platform/android-sdk"
           mkdir -p /home/runner/.buildozer/android/platform
-          rm -rf /home/runner/.buildozer/android/platform/android-sdk
-          ln -s /usr/local/lib/android/sdk /home/runner/.buildozer/android/platform/android-sdk
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-34" "build-tools;34.0.0" || true
+          rm -rf "$SDK_DST"
+          ln -s "$SDK_SRC" "$SDK_DST"
+
+          SDKMANAGER="$(find "$SDK_SRC/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_SRC" "platforms;android-34" "build-tools;34.0.0" || true
+            mkdir -p "$SDK_SRC/tools/bin"
+            ln -sf "$SDKMANAGER" "$SDK_SRC/tools/bin/sdkmanager"
+          fi
 
       - name: Build debug APK
         env:
