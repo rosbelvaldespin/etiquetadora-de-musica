@@ -35,20 +35,7 @@ jobs:
           fi
 
           mkdir -p "$SDK_SRC/tools/bin"
-          cat > "$SDK_SRC/tools/bin/sdkmanager" <<'SHIM'
-#!/usr/bin/env bash
-set -e
-ARGS="$*"
-if echo "$ARGS" | grep -q "38.0.0rc2"; then
-  echo "Shim: skipping unavailable build-tools;38.0.0rc2"
-  exit 0
-fi
-REAL_SDKM="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-if [ -n "$REAL_SDKM" ]; then
-  exec "$REAL_SDKM" "$@"
-fi
-exit 0
-SHIM
+          printf '%s\n' '#!/usr/bin/env bash' 'set -e' 'case "$*" in *38.0.0rc2*) echo "Shim: skipping 38.0.0rc2"; exit 0 ;; esac' 'REAL_SDKM="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"' '[ -n "$REAL_SDKM" ] && exec "$REAL_SDKM" "$@"' > "$SDK_SRC/tools/bin/sdkmanager"
           chmod +x "$SDK_SRC/tools/bin/sdkmanager"
 
       - name: Build debug APK
