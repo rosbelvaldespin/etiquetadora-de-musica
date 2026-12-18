@@ -18,3 +18,6 @@ warn_on_root = 1
 android.api = 34
 android.build_tools_version = 34.0.0
 android.ndk_api = 21
+android.accept_sdk_license = True
+android.sdk_path = /usr/local/lib/android/sdk
+android.ndk_path = /usr/local/lib/android/sdk/ndk/27.3.13750724
