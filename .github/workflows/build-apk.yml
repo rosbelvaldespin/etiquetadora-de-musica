@@ -26,6 +26,9 @@ jobs:
         run: pip install --upgrade pip cython buildozer
 
       - name: Build debug APK
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+          PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         run: buildozer android debug
 
       - name: Upload APK artifact
